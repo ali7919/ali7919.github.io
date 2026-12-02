@@ -45,16 +45,18 @@
    */
   let navbarlinks = select('#navbar .scrollto', true)
   const navbarlinksActive = () => {
-    let position = window.scrollY + 200
-    navbarlinks.forEach(navbarlink => {
+    const position = window.scrollY + 200
+    // A short final section may end before it can reach the scroll threshold.
+    const atBottom = window.scrollY > 0 &&
+      Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight
+    navbarlinks.forEach((navbarlink, index) => {
       if (!navbarlink.hash) return
       let section = select(navbarlink.hash)
       if (!section) return
-      if (position >= section.offsetTop && position <= (section.offsetTop + section.offsetHeight)) {
-        navbarlink.classList.add('active')
-      } else {
-        navbarlink.classList.remove('active')
-      }
+      const active = atBottom
+        ? index === navbarlinks.length - 1
+        : position >= section.offsetTop && position <= section.offsetTop + section.offsetHeight
+      navbarlink.classList.toggle('active', active)
     })
   }
   window.addEventListener('load', navbarlinksActive)

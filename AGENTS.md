@@ -1,17 +1,26 @@
-Static portfolio site: plain HTML/CSS/JS with vendor libraries (Bootstrap, Bootstrap Icons, Swiper, Isotope, GLightbox).
+# Portfolio site
 
-## Structure
-- `index.html` — the portfolio. Project cards open a project page in a GLightbox dialog (`portfolio-details-lightbox`, `data-glightbox="type: external"`). Artwork that isn't a project (e.g. "Chess Pieces") uses `portfolio-lightbox` and links straight to the image.
-- `detail-*.html` — one page per project, loaded **inside that dialog's iframe**.
-- `assets/css/style.css` + `assets/js/main.js` — the main site.
-- `assets/css/project-page.css` + `assets/js/project-page.js` — the project page design system (`.rn-*`).
+The site uses plain HTML, CSS, and JavaScript and runs without a build step. `index.html` contains the home page and its top-level sections. `assets/css/style.css` and `assets/js/main.js` handle the main layout and interactions. Vendor libraries live under `assets/vendor/`.
 
-## Rules
-- Don't inline `<style>` or `<script>` in a detail page. Add components to the shared files so all pages stay in sync.
-- The breadcrumb `a.rn-crumb` carries `data-close-detail` and closes the dialog: it calls `parent.portfolioDetailsLightbox.close()` when same-origin, and otherwise posts `{ type: 'close-detail' }`, which `main.js` handles. Both paths are needed — the site is often opened from `file://`, where `window.parent` is unreachable. Never add "back to portfolio" links; they load the whole site inside the project iframe.
-- Stylesheets and scripts carry `?version=N`. Bump it when you edit the file, or browsers serve the old copy.
-- Both lightboxes share `.glightbox-container`, so dialog styling in `style.css` is scoped: the white panel applies only via `:has(.gslide-media.gslide-external)`. Keep image slides transparent and caption-free so artwork opens as a plain image, not a page.
+## Add a Medium article
 
-## Known issues
-- `detail-room.html` and `detail-weather.html` aren't linked from `index.html`.
-- `detail-room.html` and `detail-rooms.html` are both titled "Rooms" but are different projects.
+- In `index.html`, add the new `<article>` at the top of `.article-list` in `#articles`. Use the existing card as the template.
+- Link directly to the published Medium post. Include the article title in the link's accessible label, use a `<time>` element for the publication date, and add a short summary. Include the reading time when available.
+- Keep article links outside the project and artwork lightboxes. A post that covers a code or research project can also appear in Portfolio with its own project card and details page.
+
+## Edit a project or artwork
+
+- Project cards use `.portfolio-details-lightbox` and `data-glightbox="type: external"`. Their `detail-*.html` pages open inside the dialog's iframe.
+- Put shared `.rn-*` styles and behavior in `assets/css/project-page.css` and `assets/js/project-page.js`. Keep `<style>` blocks and inline scripts out of detail pages.
+- Keep `data-close-detail` on the `a.rn-crumb` breadcrumb. From a same-origin iframe it calls `window.parent.portfolioDetailsLightbox.close()`. From a `file://` iframe it may need to post `{ type: 'close-detail' }` for `main.js` to handle. The breadcrumb's `href` is the fallback for standalone detail pages. Use the breadcrumb as the sole return control to avoid loading the portfolio inside the iframe.
+- Artwork such as Chess Pieces uses `.portfolio-lightbox` and links directly to the image. Both lightboxes share `.glightbox-container`. Scope the white dialog panel with `:has(.gslide-media.gslide-external)` and keep image slides transparent and caption-free.
+
+## Check changes
+
+- When editing a local stylesheet or script, bump its `?version=N` in the HTML that uses the change.
+- Check layout and navigation on desktop and mobile. For lightbox changes, check that a detail page opens and its breadcrumb closes the dialog over both HTTP and `file://`. Check an artwork slide separately when editing shared lightbox styles.
+
+## Existing content notes
+
+- `detail-room.html` and `detail-weather.html` are currently unlinked from `index.html`.
+- `detail-room.html` and `detail-rooms.html` share the title “Rooms” and describe distinct projects.
